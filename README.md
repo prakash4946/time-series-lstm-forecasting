@@ -32,6 +32,22 @@ python -m unittest discover -s tests -v
   "dataset": "SYNTHETIC series: trend + period-7 seasonality + AR(1) noise, n=900",
   "window": 28,
   "horizon": 1,
+  "autocorrelation_lags_1_14": [
+    0.8599,
+    0.642,
+    0.5373,
+    0.5307,
+    0.6212,
+    0.8207,
+    0.937,
+    0.8109,
+    0.6042,
+    0.5084,
+    0.5072,
+    0.6002,
+    0.8,
+    0.9161
+  ],
   "backtest_folds": 3,
   "model_note": "LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
   "results": {

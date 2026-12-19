@@ -3,7 +3,7 @@ vs ridge-AR. Writes results.json. Metrics in original units."""
 import json, sys, pathlib
 sys.path.insert(0,str(pathlib.Path(__file__).parent/"src"))
 import numpy as np
-from lstm.data import make_series, sliding_windows, Standardiser
+from lstm.data import make_series, sliding_windows, Standardiser, autocorrelation
 from lstm.model import (LSTMForecaster, seasonal_naive_predict, ridge_fit,
                         ridge_predict, rmse, mae, recursive_forecast, residual_interval)
 
@@ -29,7 +29,7 @@ def main(window=28, period=7):
                 "mae_mean":round(float(np.mean(v["mae"])),4),
                 "rmse_per_fold":[round(x,4) for x in v["rmse"]]} for k,v in scores.items()}
     results={"dataset":"SYNTHETIC series: trend + period-7 seasonality + AR(1) noise, n=900",
-      "window":window,"horizon":1,"backtest_folds":len(folds),
+      "window":window,"horizon":1,"autocorrelation_lags_1_14":autocorrelation(series),"backtest_folds":len(folds),
       "model_note":"LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
       "results":summary,
       "lstm_residual_interval_90pct":residual_interval(np.array(lstm_residuals)),

@@ -21,3 +21,15 @@ class Standardiser:
     def fit(self,x): self.mu=float(np.mean(x)); self.sd=float(np.std(x)+1e-9); return self
     def transform(self,x): return (np.asarray(x,float)-self.mu)/self.sd
     def inverse(self,x): return np.asarray(x,float)*self.sd+self.mu
+
+def difference(series, period=1):
+    """Lag-`period` differencing — removes trend/seasonality for
+    stationarity checks and as an alternative model input."""
+    series=np.asarray(series,float)
+    return series[period:]-series[:-period]
+
+def autocorrelation(series, max_lag=14):
+    """Sample autocorrelation at lags 1..max_lag (diagnostic for
+    choosing window/period; period-7 seasonality should spike at 7)."""
+    x=np.asarray(series,float); x=x-x.mean(); denom=np.sum(x*x)
+    return [round(float(np.sum(x[lag:]*x[:-lag])/denom),4) for lag in range(1,max_lag+1)]

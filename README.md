@@ -11,7 +11,9 @@ model against strong simple baselines under a proper backtest.
 - `src/lstm/model.py`: LSTM cell (input/forget/output gates, cell
   state) implemented in NumPy. **Honest training note:** gate weights
   are fixed seeded random features (reservoir/echo-state style); only
-  the linear readout on the final hidden state is trained (ridge).
+  the linear readout is trained (ridge), on the final hidden state
+  plus explicit lag features; windows are made relative to the last
+  value so the trend does not saturate the gates.
   This is not BPTT-trained LSTM.
 - Baselines: seasonal-naive (lag-7) and ridge autoregression.
 - Evaluation: 3 expanding-window backtest folds, RMSE/MAE in original
@@ -34,12 +36,12 @@ python -m unittest discover -s tests -v
   "model_note": "LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
   "results": {
     "lstm_reservoir": {
-      "rmse_mean": 2.6715,
-      "mae_mean": 2.2717,
+      "rmse_mean": 1.0117,
+      "mae_mean": 0.8015,
       "rmse_per_fold": [
-        2.5673,
-        2.5504,
-        2.8969
+        0.96,
+        0.9935,
+        1.0817
       ]
     },
     "seasonal_naive": {

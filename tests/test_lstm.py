@@ -12,9 +12,8 @@ class TestLSTM(unittest.TestCase):
         self.assertEqual(h.shape,(8,)); self.assertTrue(np.all(np.abs(h)<=1))
     def test_forecaster_beats_mean_on_seasonal(self):
         s=make_series(600,seed=1); X,y=sliding_windows(s,28)
-        sc=Standardiser().fit(s[:450])
-        m=LSTMForecaster(hidden=16).fit(sc.transform(X[:400]),sc.transform(y[:400]))
-        pred=sc.inverse(m.predict(sc.transform(X[400:])))
+        m=LSTMForecaster(hidden=16).fit(X[:400],y[:400])
+        pred=m.predict(X[400:])
         self.assertLess(rmse(y[400:],pred),rmse(y[400:],np.full_like(y[400:],y[:400].mean())))
     def test_seasonal_naive_picks_period_lag(self):
         X=np.arange(14.).reshape(1,14)

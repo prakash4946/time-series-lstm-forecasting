@@ -30,7 +30,14 @@ class LSTMCell:
         for x in seq: h,c=self.step(np.array([x]),h,c)
         return h
     def encode_batch(self,X):
-        return np.stack([self.encode(row) for row in X])
+        """Vectorised over batch: X (N,T) -> final hidden (N,hidden)."""
+        X=np.asarray(X,float); H=self.hidden
+        h=np.zeros((len(X),H)); c=np.zeros((len(X),H))
+        for t in range(X.shape[1]):
+            z=X[:,t:t+1]@self.W.T+h@self.U.T+self.b
+            i=sigmoid(z[:,:H]); f=sigmoid(z[:,H:2*H]); o=sigmoid(z[:,2*H:3*H])
+            g=np.tanh(z[:,3*H:]); c=f*c+i*g; h=o*np.tanh(c)
+        return h
 
 def ridge_fit(X,y,lam=1.0):
     Xb=np.hstack([X,np.ones((len(X),1))])
@@ -40,12 +47,28 @@ def ridge_predict(X,w):
     return np.hstack([X,np.ones((len(X),1))])@w
 
 class LSTMForecaster:
-    def __init__(self, hidden=16, lam=1.0, seed=0):
+    """Forecasts the change from the last observed value.
+
+    Inputs are made relative to each window's last value (removing the
+    trend level that would saturate the gates) and scaled by the
+    training target-change std. The ridge readout sees the final LSTM
+    hidden state plus explicit lag features (last change, lag-7 and
+    lag-14 relative values) — a skip connection, stated openly.
+    """
+    def __init__(self, hidden=24, lam=1.0, seed=0):
         self.cell=LSTMCell(hidden=hidden,seed=seed); self.lam=lam
+    def _features(self,X):
+        rel=(X-X[:,-1:])/self.scale
+        H=self.cell.encode_batch(rel)
+        lags=np.hstack([rel[:,-1:],rel[:,-2:-1],rel[:,-7:-6],rel[:,-14:-13],
+                        rel.mean(axis=1,keepdims=True)])
+        return np.hstack([H,lags])
     def fit(self,X,y):
-        H=self.cell.encode_batch(X); self.w=ridge_fit(H,y,self.lam); return self
+        self.scale=float(np.std(y-X[:,-1])+1e-9)
+        target=(y-X[:,-1])/self.scale
+        self.w=ridge_fit(self._features(X),target,self.lam); return self
     def predict(self,X):
-        return ridge_predict(self.cell.encode_batch(X),self.w)
+        return X[:,-1]+ridge_predict(self._features(X),self.w)*self.scale
 
 def seasonal_naive_predict(X, period=7):
     """Forecast = value one period before the target (last period point)."""

@@ -15,8 +15,8 @@ def main(window=28, period=7):
         scaler=Standardiser().fit(series[:train_end+window])
         Xtr,ytr=scaler.transform(X[:train_end]),scaler.transform(y[:train_end])
         Xte,yte=X[train_end:test_end],y[train_end:test_end]
-        lstm=LSTMForecaster(hidden=24,lam=1.0).fit(Xtr,ytr)
-        pred_lstm=scaler.inverse(lstm.predict(scaler.transform(Xte)))
+        lstm=LSTMForecaster(hidden=24,lam=1.0).fit(X[:train_end],y[:train_end])
+        pred_lstm=lstm.predict(Xte)
         w=ridge_fit(Xtr,ytr,lam=10.0)
         pred_ridge=scaler.inverse(ridge_predict(scaler.transform(Xte),w))
         pred_naive=seasonal_naive_predict(Xte,period)

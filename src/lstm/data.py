@@ -33,3 +33,18 @@ def autocorrelation(series, max_lag=14):
     choosing window/period; period-7 seasonality should spike at 7)."""
     x=np.asarray(series,float); x=x-x.mean(); denom=np.sum(x*x)
     return [round(float(np.sum(x[lag:]*x[:-lag])/denom),4) for lag in range(1,max_lag+1)]
+
+def seasonal_profile(series, period=7):
+    """Mean detrended value per position in the period — the shape a
+    seasonal model has to capture."""
+    x=np.asarray(series,float)
+    trend=np.convolve(x,np.ones(period)/period,mode="same")
+    detrended=x-trend
+    return [round(float(np.mean(detrended[i::period])),4) for i in range(period)]
+
+def train_test_windows(series, window=28, split=0.7):
+    """Chronological split of sliding windows (never shuffled — that
+    would leak future into train for time series)."""
+    X,y=sliding_windows(series,window=window)
+    cut=int(len(X)*split)
+    return X[:cut],y[:cut],X[cut:],y[cut:]

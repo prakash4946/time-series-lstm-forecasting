@@ -93,3 +93,8 @@ def residual_interval(residuals, level=0.9):
     return {"level":level,"lower_offset":round(float(lo),4),
             "upper_offset":round(float(hi),4),
             "residual_std":round(float(np.std(residuals)),4)}
+
+def forecast_skill(model_rmse, baseline_rmse):
+    """Skill score vs a baseline: >0 beats it, 0 ties, <0 loses.
+    Reported against both baselines so losses are not hidden."""
+    return round(float(1-model_rmse/baseline_rmse),4)

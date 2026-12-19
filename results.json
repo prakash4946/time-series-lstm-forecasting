@@ -18,6 +18,15 @@
     0.8,
     0.9161
   ],
+  "seasonal_profile_period7": [
+    0.7675,
+    3.0869,
+    1.9818,
+    1.1742,
+    -0.0169,
+    -3.2332,
+    -3.4299
+  ],
   "backtest_folds": 3,
   "model_note": "LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
   "results": {
@@ -49,6 +58,8 @@
       ]
     }
   },
+  "lstm_skill_vs_seasonal_naive": 0.2503,
+  "lstm_skill_vs_ridge_ar": -0.2713,
   "lstm_residual_interval_90pct": {
     "level": 0.9,
     "lower_offset": -1.6779,

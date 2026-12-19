@@ -1,0 +1,36 @@
+{
+  "dataset": "SYNTHETIC series: trend + period-7 seasonality + AR(1) noise, n=900",
+  "window": 28,
+  "horizon": 1,
+  "backtest_folds": 3,
+  "model_note": "LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
+  "results": {
+    "lstm_reservoir": {
+      "rmse_mean": 2.6715,
+      "mae_mean": 2.2717,
+      "rmse_per_fold": [
+        2.5673,
+        2.5504,
+        2.8969
+      ]
+    },
+    "seasonal_naive": {
+      "rmse_mean": 1.3494,
+      "mae_mean": 1.0758,
+      "rmse_per_fold": [
+        1.2411,
+        1.2975,
+        1.5097
+      ]
+    },
+    "ridge_ar": {
+      "rmse_mean": 0.7958,
+      "mae_mean": 0.627,
+      "rmse_per_fold": [
+        0.7644,
+        0.8076,
+        0.8154
+      ]
+    }
+  }
+}

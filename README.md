@@ -1,3 +1,75 @@
-# Time-Series Forecasting with an LSTM Cell
+# Time-Series Forecasting — LSTM cell + honest baselines
 
-Work in progress — see final README after demo run.
+## Problem
+Forecast one step ahead from a 28-step window and compare a recurrent
+model against strong simple baselines under a proper backtest.
+
+## Approach
+- `src/lstm/data.py`: **synthetic** series (trend + period-7
+  seasonality + AR(1) noise), sliding windows, standardisation fitted
+  on train data only.
+- `src/lstm/model.py`: LSTM cell (input/forget/output gates, cell
+  state) implemented in NumPy. **Honest training note:** gate weights
+  are fixed seeded random features (reservoir/echo-state style); only
+  the linear readout on the final hidden state is trained (ridge).
+  This is not BPTT-trained LSTM.
+- Baselines: seasonal-naive (lag-7) and ridge autoregression.
+- Evaluation: 3 expanding-window backtest folds, RMSE/MAE in original
+  units. Whatever wins is reported as-is in `results.json`.
+
+## How to run
+```bash
+pip install -r requirements.txt
+python demo.py
+python -m unittest discover -s tests -v
+```
+
+## Actual results (from `python demo.py`, synthetic data)
+```json
+{
+  "dataset": "SYNTHETIC series: trend + period-7 seasonality + AR(1) noise, n=900",
+  "window": 28,
+  "horizon": 1,
+  "backtest_folds": 3,
+  "model_note": "LSTM gates fixed random (reservoir); ridge readout trained. Not BPTT-trained.",
+  "results": {
+    "lstm_reservoir": {
+      "rmse_mean": 2.6715,
+      "mae_mean": 2.2717,
+      "rmse_per_fold": [
+        2.5673,
+        2.5504,
+        2.8969
+      ]
+    },
+    "seasonal_naive": {
+      "rmse_mean": 1.3494,
+      "mae_mean": 1.0758,
+      "rmse_per_fold": [
+        1.2411,
+        1.2975,
+        1.5097
+      ]
+    },
+    "ridge_ar": {
+      "rmse_mean": 0.7958,
+      "mae_mean": 0.627,
+      "rmse_per_fold": [
+        0.7644,
+        0.8076,
+        0.8154
+      ]
+    }
+  }
+}
+```
+
+## Limitations
+- Reservoir readout ≠ trained LSTM; gate weights never learn.
+- Synthetic, univariate, single horizon, no exogenous variables,
+  no prediction intervals.
+
+## Scale-up requirements
+PyTorch LSTM/GRU (or temporal transformer) trained with BPTT,
+multi-horizon probabilistic outputs, real data with calendar/exogenous
+features, and rolling-origin evaluation.

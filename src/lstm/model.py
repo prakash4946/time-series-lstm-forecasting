@@ -75,3 +75,21 @@ def seasonal_naive_predict(X, period=7):
     return X[:,-period].copy()
 def rmse(a,b): return float(np.sqrt(np.mean((np.asarray(a)-np.asarray(b))**2)))
 def mae(a,b): return float(np.mean(np.abs(np.asarray(a)-np.asarray(b))))
+
+def recursive_forecast(forecaster, window, steps=7):
+    """Multi-step forecast by feeding each prediction back as input.
+    Errors compound — compare against the 1-step backtest RMSE."""
+    hist=list(np.asarray(window,float)); out=[]
+    for _ in range(steps):
+        nxt=float(forecaster.predict(np.array([hist[-len(window):]]))[0])
+        out.append(nxt); hist.append(nxt)
+    return np.array(out)
+
+def residual_interval(residuals, level=0.9):
+    """Empirical symmetric interval half-width from backtest residuals
+    (no Gaussian assumption)."""
+    alpha=1-level
+    lo,hi=np.quantile(residuals,[alpha/2,1-alpha/2])
+    return {"level":level,"lower_offset":round(float(lo),4),
+            "upper_offset":round(float(hi),4),
+            "residual_std":round(float(np.std(residuals)),4)}

@@ -32,5 +32,31 @@
         0.8154
       ]
     }
+  },
+  "lstm_residual_interval_90pct": {
+    "level": 0.9,
+    "lower_offset": -1.6779,
+    "upper_offset": 1.7179,
+    "residual_std": 1.015
+  },
+  "recursive_7step_example": {
+    "forecast": [
+      32.95,
+      29.992,
+      29.367,
+      33.521,
+      35.263,
+      34.912,
+      34.32
+    ],
+    "actual": [
+      33.834,
+      30.435,
+      30.724,
+      35.207,
+      37.86,
+      36.201,
+      36.295
+    ]
   }
 }
